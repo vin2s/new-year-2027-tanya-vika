@@ -48,12 +48,12 @@
 
     #bg-blur {
       position: absolute;
-      inset: -20px;
-      width: calc(100% + 40px);
-      height: calc(100% + 40px);
+      inset: -30px;
+      width: calc(100% + 60px);
+      height: calc(100% + 60px);
       object-fit: cover;
-      filter: blur(22px) brightness(0.8);
-      transform: scale(1.05);
+      filter: blur(36px) saturate(1.1);
+      opacity: 0.45;
       pointer-events: none;
     }
 
@@ -65,6 +65,24 @@
       object-fit: contain;
       object-position: center;
       display: block;
+    }
+
+    /* Бесшовное растворение верхнего и нижнего краёв на вытянутых экранах (9:19, 9:20, 9:21) */
+    @media (max-aspect-ratio: 9/16) {
+      #slide-img {
+        width: 100%;
+        height: auto;
+        position: absolute;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 94%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 94%, transparent 100%);
+      }
+      @keyframes fadeSlideIn {
+        from { opacity: 0; transform: translateY(-50%) scale(1.02); }
+        to { opacity: 1; transform: translateY(-50%) scale(1); }
+      }
     }
     @keyframes fadeSlideIn {
       from { opacity: 0; transform: scale(1.025); }
@@ -198,10 +216,10 @@
     }
 
     const SLIDES = {
-      1: { src: "assets/slide_1.jpg?v=vertical2", badge: "1 / 4 · С Новым годом!", burstRate: 0.032 },
-      2: { src: "assets/slide_2.jpg?v=vertical2", badge: "2 / 4 · Для Тани", burstRate: 0.036 },
-      3: { src: "assets/slide_3.jpg?v=vertical2", badge: "3 / 4 · Для Вики", burstRate: 0.036 },
-      4: { src: "assets/slide_4.jpg?v=vertical2", badge: "4 / 4 · От папы", burstRate: 0.055 }
+      1: { src: "assets/slide_1.jpg?v=vertical2", badge: "1 / 4 · С Новым годом!", burstRate: 0.032, topBg: "#122c4f", bottomBg: "#dce7f2" },
+      2: { src: "assets/slide_2.jpg?v=vertical2", badge: "2 / 4 · Для Тани", burstRate: 0.036, topBg: "#8baac7", bottomBg: "#ebf1f7" },
+      3: { src: "assets/slide_3.jpg?v=vertical2", badge: "3 / 4 · Для Вики", burstRate: 0.036, topBg: "#8eaec9", bottomBg: "#dce7f2" },
+      4: { src: "assets/slide_4.jpg?v=vertical2", badge: "4 / 4 · От папы", burstRate: 0.055, topBg: "#102746", bottomBg: "#d6e2ef" }
     };
 
     let currentSlide = 1;
@@ -217,9 +235,14 @@
 
     Object.values(SLIDES).forEach((s) => { const i = new Image(); i.src = s.src; });
 
+    function applySlideBg(data) {
+      stageEl.style.background = `linear-gradient(to bottom, ${data.topBg} 0%, ${data.topBg} 42%, ${data.bottomBg} 58%, ${data.bottomBg} 100%)`;
+    }
+
     function goToSlide(num, fromUserClick = true) {
       currentSlide = num;
       const data = SLIDES[num];
+      applySlideBg(data);
       slideImg.classList.remove("slide-active");
       void slideImg.offsetWidth;
       bgBlur.src = data.src;
@@ -522,6 +545,7 @@
       requestAnimationFrame(animate);
     }
 
+    applySlideBg(SLIDES[1]);
     resizeCanvas();
     initSnow();
     renderControls();
