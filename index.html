@@ -204,7 +204,7 @@
     };
 
     let currentSlide = 1;
-    let musicStartedOnce = false;
+    let userMutedMusic = false;
 
     const bgBlur = document.getElementById("bg-blur");
     const slideImg = document.getElementById("slide-img");
@@ -233,8 +233,7 @@
         setTimeout(() => launchFirework(canvas.width * 0.5, canvas.height * 0.16), 420);
       }
 
-      if (fromUserClick && !musicStartedOnce && !audioEngine.isPlaying) {
-        musicStartedOnce = true;
+      if (fromUserClick && !userMutedMusic && !audioEngine.isPlaying) {
         audioEngine.start();
         updateMusicUI();
       }
@@ -376,18 +375,53 @@
 
     musicBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      musicStartedOnce = true;
       audioEngine.toggle();
+      userMutedMusic = !audioEngine.isPlaying;
       updateMusicUI();
     });
 
     melodyBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      userMutedMusic = false;
       audioEngine.nextMelody();
       if (!audioEngine.isPlaying) {
-        musicStartedOnce = true;
         audioEngine.start();
         updateMusicUI();
+      }
+    });
+
+    // Попытка автоматического запуска музыки сразу при открытии + мгновенный старт при первом касании
+    function tryAutoStartMusic() {
+      if (userMutedMusic) return;
+      try {
+        audioEngine.ensureCtx();
+        if (audioEngine.ctx && audioEngine.ctx.state === "running") {
+          if (!audioEngine.isPlaying) {
+            audioEngine.start();
+            updateMusicUI();
+          }
+        } else if (audioEngine.ctx) {
+          audioEngine.ctx.resume().then(() => {
+            if (!userMutedMusic && audioEngine.ctx.state === "running" && !audioEngine.isPlaying) {
+              audioEngine.start();
+              updateMusicUI();
+            }
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+      document.addEventListener(evt, () => {
+        if (!userMutedMusic && !audioEngine.isPlaying) {
+          tryAutoStartMusic();
+        }
+      }, { capture: true, passive: true });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !userMutedMusic && !audioEngine.isPlaying) {
+        tryAutoStartMusic();
       }
     });
 
@@ -491,6 +525,8 @@
     initSnow();
     renderControls();
     animate();
+    tryAutoStartMusic();
+    setTimeout(tryAutoStartMusic, 300);
     setTimeout(() => launchFirework(canvas.width * 0.32, canvas.height * 0.2), 350);
     setTimeout(() => launchFirework(canvas.width * 0.7, canvas.height * 0.22), 850);
   </script>
