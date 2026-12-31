@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>С Новым 2027 годом, Таня и Вика!</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #102542 0%, #060d19 100%);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      user-select: none;
+      overflow-x: hidden;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 920px;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0f172a;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
+    #slide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: scale(1.025); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .slide-active { animation: fadeSlideIn 0.55s ease-out forwards; }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .pill {
+      pointer-events: auto;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.58);
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .pill:active { transform: scale(0.96); }
+    .pill-music-off {
+      background: rgba(245, 158, 11, 0.9);
+      color: #0f172a;
+      border-color: rgba(254, 243, 199, 0.65);
+    }
+    .pill-music-on {
+      background: rgba(52, 211, 153, 0.92);
+      color: #064e3b;
+      border-color: rgba(209, 250, 229, 0.7);
+    }
+    .controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .nav-btn {
+      pointer-events: auto;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32), 0 0 14px rgba(255, 224, 130, 0.35);
+    }
+    .nav-btn:hover { transform: translateY(-1px) scale(1.03); }
+    .nav-btn:active { transform: scale(0.96); }
+    .btn-tanya { background: linear-gradient(90deg, #ec4899, #f43f5e); color: #fff; }
+    .btn-vika { background: linear-gradient(90deg, #0ea5e9, #6366f1); color: #fff; }
+    .btn-next { background: linear-gradient(90deg, #fbbf24, #facc15); color: #0f172a; }
+    .btn-fire { background: linear-gradient(90deg, #fbbf24, #ec4899); color: #fff; }
+    .btn-back {
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .hint {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 0 4px;
+    }
+    @media (max-width: 520px) {
+      .nav-btn { padding: 7px 13px; font-size: 12px; }
+      .pill { padding: 5px 9px; font-size: 11px; }
+      .controls { bottom: 8px; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div id="stage" class="stage">
+      <img id="slide-img" src="assets/slide_1.jpg" alt="С Новым 2027 годом!" class="slide-active" draggable="false" />
+      <canvas id="fx-canvas"></canvas>
+
+      <div class="top-bar">
+        <div id="slide-badge" class="pill" style="cursor:default;">Слайд 1 / 4</div>
+        <div class="top-right">
+          <button id="melody-btn" type="button" class="pill">🎄 Ёлочка</button>
+          <button id="music-btn" type="button" class="pill pill-music-off">🔇 Музыка</button>
+        </div>
+      </div>
+
+      <div id="controls" class="controls"></div>
+    </div>
+
+    <div class="hint">
+      <span>Нажми на имя дочки на первом слайде — откроется её поздравление. Клик по экрану запускает салют!</span>
+      <span>🎆 С Новым 2027 годом!</span>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация Telegram Mini App (если открыто внутри Telegram)
+    if (window.Telegram && window.Telegram.WebApp) {
+      try {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      } catch (e) {}
+    }
+
+    const SLIDES = {
+      1: { src: "assets/slide_1.jpg", badge: "Слайд 1 / 4 · С Новым годом!", burstRate: 0.032 },
+      2: { src: "assets/slide_2.jpg", badge: "Слайд 2 / 4 · Для Тани", burstRate: 0.036 },
+      3: { src: "assets/slide_3.jpg", badge: "Слайд 3 / 4 · Для Вики", burstRate: 0.036 },
+      4: { src: "assets/slide_4.jpg", badge: "Слайд 4 / 4 · От папы", burstRate: 0.055 }
+    };
+
+    let currentSlide = 1;
+    let musicStartedOnce = false;
+
+    const slideImg = document.getElementById("slide-img");
+    const slideBadge = document.getElementById("slide-badge");
+    const controlsEl = document.getElementById("controls");
+    const stageEl = document.getElementById("stage");
+    const musicBtn = document.getElementById("music-btn");
+    const melodyBtn = document.getElementById("melody-btn");
+
+    Object.values(SLIDES).forEach((s) => { const i = new Image(); i.src = s.src; });
+
+    function goToSlide(num, fromUserClick = true) {
+      currentSlide = num;
+      const data = SLIDES[num];
+      slideImg.classList.remove("slide-active");
+      void slideImg.offsetWidth;
+      slideImg.src = data.src;
+      slideImg.classList.add("slide-active");
+      slideBadge.textContent = data.badge;
+      renderControls();
+
+      launchFirework(canvas.width * 0.3, canvas.height * 0.32);
+      setTimeout(() => launchFirework(canvas.width * 0.72, canvas.height * 0.28), 220);
+      if (num === 4) {
+        setTimeout(() => launchFirework(canvas.width * 0.5, canvas.height * 0.22), 420);
+      }
+
+      if (fromUserClick && !musicStartedOnce && !audioEngine.isPlaying) {
+        musicStartedOnce = true;
+        audioEngine.start();
+        updateMusicUI();
+      }
+    }
+
+    function makeButton(label, cls, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.className = "nav-btn " + cls;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onClick();
+      });
+      return btn;
+    }
+
+    function renderControls() {
+      controlsEl.innerHTML = "";
+      if (currentSlide === 1) {
+        controlsEl.appendChild(makeButton("✨ Для Тани", "btn-tanya", () => goToSlide(2)));
+        controlsEl.appendChild(makeButton("❄️ Для Вики", "btn-vika", () => goToSlide(3)));
+      } else if (currentSlide === 2 || currentSlide === 3) {
+        controlsEl.appendChild(makeButton("← В начало", "btn-back", () => goToSlide(1)));
+        controlsEl.appendChild(makeButton("Далее →", "btn-next", () => goToSlide(4)));
+      } else {
+        controlsEl.appendChild(makeButton("← На главную", "btn-back", () => goToSlide(1)));
+        controlsEl.appendChild(makeButton("🎆 Ещё салют!", "btn-fire", () => {
+          for (let i = 0; i < 4; i++) {
+            setTimeout(() => launchFirework(
+              canvas.width * (0.18 + Math.random() * 0.64),
+              canvas.height * (0.15 + Math.random() * 0.35)
+            ), i * 180);
+          }
+        }));
+      }
+    }
+
+    // --- Новогодняя музыка на Web Audio API ---
+    const NOTE_FREQ = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
+      C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08
+    };
+
+    const MELODIES = [
+      {
+        name: "🎄 Ёлочка",
+        tempo: 0.38,
+        notes: [
+          ["C4", 1, "F3"], ["A4", 1, null], ["A4", 1, "C4"], ["G4", 1, null],
+          ["A4", 1, "F3"], ["F4", 1, null], ["C4", 1, "C4"], ["C4", 1, null],
+          ["C4", 1, "F3"], ["A4", 1, null], ["A4", 1, "C4"], ["Bb4", 1, null],
+          ["G4", 1, "G3"], ["C5", 2.5, "C4"], [null, 0.5, null],
+          ["C5", 1, "C3"], ["D4", 1, null], ["D4", 1, "Bb3"], ["Bb4", 1, null],
+          ["Bb4", 1, "G3"], ["A4", 1, null], ["G4", 1, "C4"], ["F4", 1, null],
+          ["C4", 1, "F3"], ["A4", 1, null], ["A4", 1, "C4"], ["G4", 1, null],
+          ["A4", 1, "F3"], ["F4", 2.5, "F3"], [null, 0.5, null]
+        ]
+      },
+      {
+        name: "🔔 Jingle Bells",
+        tempo: 0.28,
+        notes: [
+          ["E5", 1, "C3"], ["E5", 1, null], ["E5", 2, "G3"],
+          ["E5", 1, "C3"], ["E5", 1, null], ["E5", 2, "G3"],
+          ["E5", 1, "C3"], ["G5", 1, null], ["C5", 1.5, "G3"], ["D5", 0.5, null],
+          ["E5", 3.5, "C3"], [null, 0.5, null],
+          ["F5", 1, "F3"], ["F5", 1, null], ["F5", 1.5, "F3"], ["F5", 0.5, null],
+          ["F5", 1, "C3"], ["E5", 1, null], ["E5", 1, "C3"], ["E5", 0.5, null], ["E5", 0.5, null],
+          ["E5", 1, "G3"], ["D5", 1, null], ["D5", 1, "G3"], ["E5", 1, null],
+          ["D5", 2, "G3"], ["G5", 2, "G3"],
+          ["E5", 1, "C3"], ["E5", 1, null], ["E5", 2, "G3"],
+          ["E5", 1, "C3"], ["E5", 1, null], ["E5", 2, "G3"],
+          ["E5", 1, "C3"], ["G5", 1, null], ["C5", 1.5, "G3"], ["D5", 0.5, null],
+          ["E5", 3.5, "C3"], [null, 0.5, null],
+          ["F5", 1, "F3"], ["F5", 1, null], ["F5", 1.5, "F3"], ["F5", 0.5, null],
+          ["F5", 1, "C3"], ["E5", 1, null], ["E5", 1, "C3"], ["E5", 0.5, null], ["E5", 0.5, null],
+          ["G5", 1, "G3"], ["G5", 1, null], ["F5", 1, "G3"], ["D5", 1, null],
+          ["C5", 3.5, "C3"], [null, 0.5, null]
+        ]
+      }
+    ];
+
+    const audioEngine = {
+      ctx: null, isPlaying: false, melodyIndex: 0, stepIndex: 0, timerId: null,
+      ensureCtx() {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+      },
+      playBellNote(freq, duration, volume = 0.14) {
+        if (!this.ctx || !freq) return;
+        const now = this.ctx.currentTime;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const gain2 = this.ctx.createGain();
+        osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = "sine"; osc2.frequency.setValueAtTime(freq * 2, now);
+        gain2.gain.setValueAtTime(0.22, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(duration * 1.4, 0.45));
+        osc1.connect(gain); osc2.connect(gain2); gain2.connect(gain); gain.connect(this.ctx.destination);
+        osc1.start(now); osc2.start(now);
+        osc1.stop(now + Math.max(duration * 1.5, 0.5));
+        osc2.stop(now + Math.max(duration * 1.5, 0.5));
+      },
+      tick() {
+        if (!this.isPlaying) return;
+        const melody = MELODIES[this.melodyIndex];
+        const [noteName, beats, bassName] = melody.notes[this.stepIndex];
+        const sec = beats * melody.tempo;
+        if (noteName && NOTE_FREQ[noteName]) this.playBellNote(NOTE_FREQ[noteName], sec, 0.13);
+        if (bassName && NOTE_FREQ[bassName]) this.playBellNote(NOTE_FREQ[bassName], sec * 1.8, 0.06);
+        this.stepIndex = (this.stepIndex + 1) % melody.notes.length;
+        this.timerId = setTimeout(() => this.tick(), sec * 1000);
+      },
+      start() { this.ensureCtx(); if (!this.isPlaying) { this.isPlaying = true; this.tick(); } },
+      stop() { this.isPlaying = false; if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; } },
+      toggle() { this.isPlaying ? this.stop() : this.start(); },
+      nextMelody() {
+        this.melodyIndex = (this.melodyIndex + 1) % MELODIES.length;
+        this.stepIndex = 0;
+        melodyBtn.textContent = MELODIES[this.melodyIndex].name;
+        if (this.isPlaying) { clearTimeout(this.timerId); this.tick(); }
+      }
+    };
+
+    function updateMusicUI() {
+      if (audioEngine.isPlaying) {
+        musicBtn.textContent = "🔊 Музыка вкл";
+        musicBtn.className = "pill pill-music-on";
+      } else {
+        musicBtn.textContent = "🔇 Музыка";
+        musicBtn.className = "pill pill-music-off";
+      }
+    }
+
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      musicStartedOnce = true;
+      audioEngine.toggle();
+      updateMusicUI();
+    });
+
+    melodyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audioEngine.nextMelody();
+      if (!audioEngine.isPlaying) {
+        musicStartedOnce = true;
+        audioEngine.start();
+        updateMusicUI();
+      }
+    });
+
+    // --- Фейерверки и снег ---
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = stageEl.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width));
+      canvas.height = Math.max(180, Math.floor(rect.height));
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const COLORS = ["#ffd166", "#ff6b9d", "#72efdd", "#a5b4fc", "#fde047", "#f472b6", "#38bdf8", "#ffffff"];
+    const particles = [];
+    const rockets = [];
+    const snowflakes = Array.from({ length: 36 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1 + Math.random() * 2.1,
+      vy: 0.35 + Math.random() * 0.75,
+      vx: -0.25 + Math.random() * 0.5,
+      alpha: 0.35 + Math.random() * 0.55
+    }));
+
+    function launchFirework(targetX, targetY) {
+      const startX = targetX + (Math.random() - 0.5) * 80;
+      const startY = canvas.height + 5;
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      rockets.push({
+        x: startX, y: startY, vx: (targetX - startX) / 24, vy: (targetY - startY) / 24, life: 24, color
+      });
+    }
+
+    function explode(x, y, baseColor) {
+      const count = 34 + Math.floor(Math.random() * 20);
+      const secondColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = 1.2 + Math.random() * 3.4;
+        particles.push({
+          x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          alpha: 1, decay: 0.015 + Math.random() * 0.016, size: 1.5 + Math.random() * 2.2,
+          color: i % 3 === 0 ? secondColor : baseColor
+        });
+      }
+    }
+
+    stageEl.addEventListener("click", (e) => {
+      const rect = stageEl.getBoundingClientRect();
+      explode(e.clientX - rect.left, e.clientY - rect.top, COLORS[Math.floor(Math.random() * COLORS.length)]);
+    });
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const s of snowflakes) {
+        s.y += s.vy;
+        s.x += s.vx + Math.sin(s.y * 0.02) * 0.25;
+        if (s.y > canvas.height + 5) { s.y = -5; s.x = Math.random() * canvas.width; }
+        if (s.x < -5) s.x = canvas.width + 5;
+        if (s.x > canvas.width + 5) s.x = -5;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.fill();
+      }
+
+      if (Math.random() < SLIDES[currentSlide].burstRate && rockets.length < 4) {
+        launchFirework(canvas.width * (0.12 + Math.random() * 0.76), canvas.height * (0.12 + Math.random() * 0.42));
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.x += r.vx; r.y += r.vy; r.life--;
+        ctx.beginPath(); ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = r.color; ctx.shadowBlur = 8; ctx.shadowColor = r.color; ctx.fill(); ctx.shadowBlur = 0;
+        if (r.life <= 0) { explode(r.x, r.y, r.color); rockets.splice(i, 1); }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.045; p.alpha -= p.decay;
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = p.alpha;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.shadowBlur = 10; ctx.shadowColor = p.color; ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    renderControls();
+    animate();
+    setTimeout(() => launchFirework(canvas.width * 0.35, canvas.height * 0.25), 350);
+    setTimeout(() => launchFirework(canvas.width * 0.7, canvas.height * 0.28), 850);
+  </script>
+</body>
+</html>
