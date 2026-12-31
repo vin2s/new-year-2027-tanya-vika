@@ -46,10 +46,23 @@
       }
     }
 
+    #bg-blur {
+      position: absolute;
+      inset: -20px;
+      width: calc(100% + 40px);
+      height: calc(100% + 40px);
+      object-fit: cover;
+      filter: blur(22px) brightness(0.8);
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
     #slide-img {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: center;
       display: block;
     }
@@ -65,11 +78,12 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
+      z-index: 10;
     }
 
     .top-bar {
       position: absolute;
-      top: max(12px, env(safe-area-inset-top));
+      top: max(12px, calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 8px));
       left: 12px;
       right: 12px;
       display: flex;
@@ -78,6 +92,9 @@
       gap: 6px;
       z-index: 20;
       pointer-events: none;
+    }
+    body.in-telegram .top-bar {
+      top: max(54px, calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 46px) + 8px));
     }
     .top-right {
       display: flex;
@@ -152,7 +169,8 @@
 <body>
   <div id="viewport">
     <div id="stage" class="stage">
-      <img id="slide-img" src="assets/slide_1.jpg" alt="С Новым 2027 годом!" class="slide-active" draggable="false" />
+      <img id="bg-blur" src="assets/slide_1.jpg?v=vertical2" alt="" aria-hidden="true" draggable="false" />
+      <img id="slide-img" src="assets/slide_1.jpg?v=vertical2" alt="С Новым 2027 годом!" class="slide-active" draggable="false" />
       <canvas id="fx-canvas"></canvas>
 
       <div class="top-bar">
@@ -168,8 +186,9 @@
   </div>
 
   <script>
-    if (window.Telegram && window.Telegram.WebApp) {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown") {
       try {
+        document.body.classList.add("in-telegram");
         const tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
@@ -178,15 +197,16 @@
     }
 
     const SLIDES = {
-      1: { src: "assets/slide_1.jpg", badge: "1 / 4 · С Новым годом!", burstRate: 0.032 },
-      2: { src: "assets/slide_2.jpg", badge: "2 / 4 · Для Тани", burstRate: 0.036 },
-      3: { src: "assets/slide_3.jpg", badge: "3 / 4 · Для Вики", burstRate: 0.036 },
-      4: { src: "assets/slide_4.jpg", badge: "4 / 4 · От папы", burstRate: 0.055 }
+      1: { src: "assets/slide_1.jpg?v=vertical2", badge: "1 / 4 · С Новым годом!", burstRate: 0.032 },
+      2: { src: "assets/slide_2.jpg?v=vertical2", badge: "2 / 4 · Для Тани", burstRate: 0.036 },
+      3: { src: "assets/slide_3.jpg?v=vertical2", badge: "3 / 4 · Для Вики", burstRate: 0.036 },
+      4: { src: "assets/slide_4.jpg?v=vertical2", badge: "4 / 4 · От папы", burstRate: 0.055 }
     };
 
     let currentSlide = 1;
     let musicStartedOnce = false;
 
+    const bgBlur = document.getElementById("bg-blur");
     const slideImg = document.getElementById("slide-img");
     const slideBadge = document.getElementById("slide-badge");
     const controlsEl = document.getElementById("controls");
@@ -201,6 +221,7 @@
       const data = SLIDES[num];
       slideImg.classList.remove("slide-active");
       void slideImg.offsetWidth;
+      bgBlur.src = data.src;
       slideImg.src = data.src;
       slideImg.classList.add("slide-active");
       slideBadge.textContent = data.badge;
