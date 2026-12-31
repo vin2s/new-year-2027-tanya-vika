@@ -2,38 +2,67 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>С Новым 2027 годом, Таня и Вика!</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #102542 0%, #060d19 100%);
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060d19;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Контейнер-обёртка на весь экран */
+    #viewport {
+      position: fixed;
+      inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      user-select: none;
-      overflow-x: hidden;
+      background: radial-gradient(circle at center, #102542 0%, #050b16 100%);
+      overflow: hidden;
     }
-    .wrapper {
-      width: 100%;
-      max-width: 920px;
-    }
+
+    /* Главная горизонтальная сцена 16:9 */
     .stage {
       position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 16px;
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: min(100dvh, calc(100vw * 9 / 16));
       overflow: hidden;
       background: #0f172a;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
       cursor: pointer;
+      transition: transform 0.28s ease;
     }
+
+    /* На большом экране (ПК) — аккуратное скругление */
+    @media (min-width: 960px) and (min-height: 600px) {
+      .stage {
+        width: min(94vw, calc(92dvh * 16 / 9));
+        height: min(92dvh, calc(94vw * 9 / 16));
+        border-radius: 18px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    /* Полноэкранный принудительный горизонтальный (альбомный) режим на телефоне */
+    body.force-landscape .stage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(100dvh, calc(100vw * 16 / 9));
+      height: min(100vw, calc(100dvh * 9 / 16));
+      border-radius: 0;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+
     #slide-img {
       width: 100%;
       height: 100%;
@@ -53,11 +82,12 @@
       height: 100%;
       pointer-events: none;
     }
+
     .top-bar {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -73,85 +103,77 @@
     }
     .pill {
       pointer-events: auto;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       background: rgba(15, 23, 42, 0.58);
       color: #ffffff;
       cursor: pointer;
       transition: transform 0.15s ease, background 0.15s ease;
     }
-    .pill:active { transform: scale(0.96); }
+    .pill:active { transform: scale(0.95); }
     .pill-music-off {
-      background: rgba(245, 158, 11, 0.9);
+      background: rgba(245, 158, 11, 0.92);
       color: #0f172a;
-      border-color: rgba(254, 243, 199, 0.65);
+      border-color: rgba(254, 243, 199, 0.7);
     }
     .pill-music-on {
       background: rgba(52, 211, 153, 0.92);
       color: #064e3b;
-      border-color: rgba(209, 250, 229, 0.7);
+      border-color: rgba(209, 250, 229, 0.75);
     }
+
     .controls {
       position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 14px;
+      right: 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       z-index: 20;
       pointer-events: none;
     }
     .nav-btn {
       pointer-events: auto;
-      padding: 9px 18px;
+      padding: 10px 22px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.45);
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32), 0 0 14px rgba(255, 224, 130, 0.35);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.36), 0 0 16px rgba(255, 224, 130, 0.4);
     }
     .nav-btn:hover { transform: translateY(-1px) scale(1.03); }
-    .nav-btn:active { transform: scale(0.96); }
+    .nav-btn:active { transform: scale(0.95); }
     .btn-tanya { background: linear-gradient(90deg, #ec4899, #f43f5e); color: #fff; }
     .btn-vika { background: linear-gradient(90deg, #0ea5e9, #6366f1); color: #fff; }
     .btn-next { background: linear-gradient(90deg, #fbbf24, #facc15); color: #0f172a; }
     .btn-fire { background: linear-gradient(90deg, #fbbf24, #ec4899); color: #fff; }
     .btn-back {
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.68);
       color: #fff;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
     }
-    .hint {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12px;
-      color: #94a3b8;
-      padding: 0 4px;
-    }
-    @media (max-width: 520px) {
-      .nav-btn { padding: 7px 13px; font-size: 12px; }
-      .pill { padding: 5px 9px; font-size: 11px; }
-      .controls { bottom: 8px; gap: 6px; }
+
+    @media (max-height: 430px), (max-width: 520px) {
+      .nav-btn { padding: 8px 16px; font-size: 13px; }
+      .pill { padding: 5px 10px; font-size: 11px; }
+      .controls { bottom: 10px; gap: 8px; }
     }
   </style>
 </head>
 <body>
-  <div class="wrapper">
+  <div id="viewport">
     <div id="stage" class="stage">
       <img id="slide-img" src="assets/slide_1.jpg" alt="С Новым 2027 годом!" class="slide-active" draggable="false" />
       <canvas id="fx-canvas"></canvas>
@@ -159,26 +181,25 @@
       <div class="top-bar">
         <div id="slide-badge" class="pill" style="cursor:default;">Слайд 1 / 4</div>
         <div class="top-right">
-          <button id="melody-btn" type="button" class="pill">🎄 Ёлочка</button>
+          <button id="rotate-btn" type="button" class="pill" title="Повернуть экран">🔄 Поворот</button>
+          <button id="melody-btn" type="button" class="pill" title="Переключить мелодию">🎄 Ёлочка</button>
           <button id="music-btn" type="button" class="pill pill-music-off">🔇 Музыка</button>
         </div>
       </div>
 
       <div id="controls" class="controls"></div>
     </div>
-
-    <div class="hint">
-      <span>Нажми на имя дочки на первом слайде — откроется её поздравление. Клик по экрану запускает салют!</span>
-      <span>🎆 С Новым 2027 годом!</span>
-    </div>
   </div>
 
   <script>
-    // Инициализация Telegram Mini App (если открыто внутри Telegram)
+    // Инициализация Telegram Mini App на весь экран
     if (window.Telegram && window.Telegram.WebApp) {
       try {
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+        if (typeof tg.requestFullscreen === "function") tg.requestFullscreen();
       } catch (e) {}
     }
 
@@ -191,6 +212,7 @@
 
     let currentSlide = 1;
     let musicStartedOnce = false;
+    let userForcedPortrait = false;
 
     const slideImg = document.getElementById("slide-img");
     const slideBadge = document.getElementById("slide-badge");
@@ -198,8 +220,30 @@
     const stageEl = document.getElementById("stage");
     const musicBtn = document.getElementById("music-btn");
     const melodyBtn = document.getElementById("melody-btn");
+    const rotateBtn = document.getElementById("rotate-btn");
 
     Object.values(SLIDES).forEach((s) => { const i = new Image(); i.src = s.src; });
+
+    // Автоматический горизонтальный (альбомный) режим на телефоне в портретной ориентации
+    function applyOrientation() {
+      const isPortraitMobile = window.innerHeight > window.innerWidth && window.innerWidth < 900;
+      rotateBtn.style.display = isPortraitMobile ? "inline-flex" : "none";
+      if (isPortraitMobile && !userForcedPortrait) {
+        document.body.classList.add("force-landscape");
+      } else {
+        document.body.classList.remove("force-landscape");
+      }
+      setTimeout(resizeCanvas, 60);
+    }
+
+    rotateBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userForcedPortrait = !userForcedPortrait;
+      applyOrientation();
+    });
+
+    window.addEventListener("resize", applyOrientation);
+    window.addEventListener("orientationchange", applyOrientation);
 
     function goToSlide(num, fromUserClick = true) {
       currentSlide = num;
@@ -380,24 +424,25 @@
     const ctx = canvas.getContext("2d");
 
     function resizeCanvas() {
-      const rect = stageEl.getBoundingClientRect();
-      canvas.width = Math.max(320, Math.floor(rect.width));
-      canvas.height = Math.max(180, Math.floor(rect.height));
+      canvas.width = Math.max(320, stageEl.clientWidth);
+      canvas.height = Math.max(180, stageEl.clientHeight);
     }
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
 
     const COLORS = ["#ffd166", "#ff6b9d", "#72efdd", "#a5b4fc", "#fde047", "#f472b6", "#38bdf8", "#ffffff"];
     const particles = [];
     const rockets = [];
-    const snowflakes = Array.from({ length: 36 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: 1 + Math.random() * 2.1,
-      vy: 0.35 + Math.random() * 0.75,
-      vx: -0.25 + Math.random() * 0.5,
-      alpha: 0.35 + Math.random() * 0.55
-    }));
+    let snowflakes = [];
+
+    function initSnow() {
+      snowflakes = Array.from({ length: 36 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1 + Math.random() * 2.1,
+        vy: 0.35 + Math.random() * 0.75,
+        vx: -0.25 + Math.random() * 0.5,
+        alpha: 0.35 + Math.random() * 0.55
+      }));
+    }
 
     function launchFirework(targetX, targetY) {
       const startX = targetX + (Math.random() - 0.5) * 80;
@@ -422,9 +467,18 @@
       }
     }
 
+    // Корректный пересчёт координат клика и в обычном, и в повёрнутом на 90° горизонтальном режиме
     stageEl.addEventListener("click", (e) => {
       const rect = stageEl.getBoundingClientRect();
-      explode(e.clientX - rect.left, e.clientY - rect.top, COLORS[Math.floor(Math.random() * COLORS.length)]);
+      let x, y;
+      if (document.body.classList.contains("force-landscape")) {
+        x = ((e.clientY - rect.top) / rect.height) * canvas.width;
+        y = (1 - (e.clientX - rect.left) / rect.width) * canvas.height;
+      } else {
+        x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+      }
+      explode(x, y, COLORS[Math.floor(Math.random() * COLORS.length)]);
     });
 
     function animate() {
@@ -467,6 +521,9 @@
       requestAnimationFrame(animate);
     }
 
+    applyOrientation();
+    resizeCanvas();
+    initSnow();
     renderControls();
     animate();
     setTimeout(() => launchFirework(canvas.width * 0.35, canvas.height * 0.25), 350);
