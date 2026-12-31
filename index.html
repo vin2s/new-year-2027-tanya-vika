@@ -29,14 +29,15 @@
       overflow: hidden;
     }
 
-    /* Главная горизонтальная сцена 16:9 */
+    /* Главная сцена 16:9 */
     .stage {
       position: relative;
-      width: min(100vw, calc(100dvh * 16 / 9));
-      height: min(100dvh, calc(100vw * 9 / 16));
+      width: min(96vw, calc(100dvh * 16 / 9));
+      height: min(100dvh, calc(96vw * 9 / 16));
+      border-radius: 16px;
       overflow: hidden;
       background: #0f172a;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14);
       cursor: pointer;
       transition: transform 0.28s ease;
     }
@@ -199,7 +200,6 @@
         tg.ready();
         tg.expand();
         if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
-        if (typeof tg.requestFullscreen === "function") tg.requestFullscreen();
       } catch (e) {}
     }
 
@@ -212,7 +212,7 @@
 
     let currentSlide = 1;
     let musicStartedOnce = false;
-    let userForcedPortrait = false;
+    let userForcedPortrait = true;
 
     const slideImg = document.getElementById("slide-img");
     const slideBadge = document.getElementById("slide-badge");
