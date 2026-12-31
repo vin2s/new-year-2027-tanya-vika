@@ -11,70 +11,53 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #060d19;
+      background: radial-gradient(circle at top, #102542 0%, #050b16 100%);
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       user-select: none;
       touch-action: manipulation;
     }
 
-    /* Контейнер-обёртка на весь экран */
     #viewport {
       position: fixed;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at center, #102542 0%, #050b16 100%);
       overflow: hidden;
     }
 
-    /* Главная сцена 16:9 */
+    /* Вертикальная сцена 9:16 — на телефоне на весь экран, на ПК по центру как сторис */
     .stage {
       position: relative;
-      width: min(96vw, calc(100dvh * 16 / 9));
-      height: min(100dvh, calc(96vw * 9 / 16));
-      border-radius: 16px;
+      width: 100vw;
+      height: 100dvh;
       overflow: hidden;
       background: #0f172a;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14);
       cursor: pointer;
-      transition: transform 0.28s ease;
     }
 
-    /* На большом экране (ПК) — аккуратное скругление */
-    @media (min-width: 960px) and (min-height: 600px) {
+    @media (min-width: 560px) {
       .stage {
-        width: min(94vw, calc(92dvh * 16 / 9));
-        height: min(92dvh, calc(94vw * 9 / 16));
-        border-radius: 18px;
-        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.14);
+        width: min(94vw, calc(94dvh * 9 / 16));
+        height: min(94dvh, calc(94vw * 16 / 9));
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.16);
       }
-    }
-
-    /* Полноэкранный принудительный горизонтальный (альбомный) режим на телефоне */
-    body.force-landscape .stage {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: min(100dvh, calc(100vw * 16 / 9));
-      height: min(100vw, calc(100dvh * 9 / 16));
-      border-radius: 0;
-      transform: translate(-50%, -50%) rotate(90deg);
-      transform-origin: center center;
     }
 
     #slide-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
     }
     @keyframes fadeSlideIn {
       from { opacity: 0; transform: scale(1.025); }
       to { opacity: 1; transform: scale(1); }
     }
-    .slide-active { animation: fadeSlideIn 0.55s ease-out forwards; }
+    .slide-active { animation: fadeSlideIn 0.5s ease-out forwards; }
 
     #fx-canvas {
       position: absolute;
@@ -86,13 +69,13 @@
 
     .top-bar {
       position: absolute;
-      top: max(10px, env(safe-area-inset-top));
-      left: max(12px, env(safe-area-inset-left));
-      right: max(12px, env(safe-area-inset-right));
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       z-index: 20;
       pointer-events: none;
     }
@@ -104,14 +87,14 @@
     }
     .pill {
       pointer-events: auto;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.55);
       color: #ffffff;
       cursor: pointer;
       transition: transform 0.15s ease, background 0.15s ease;
@@ -130,29 +113,28 @@
 
     .controls {
       position: absolute;
-      bottom: max(14px, env(safe-area-inset-bottom));
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
       left: 14px;
       right: 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       z-index: 20;
       pointer-events: none;
     }
     .nav-btn {
       pointer-events: auto;
-      padding: 10px 22px;
+      padding: 12px 22px;
       border-radius: 999px;
       font-size: 15px;
       font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.5);
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.36), 0 0 16px rgba(255, 224, 130, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), 0 0 16px rgba(255, 224, 130, 0.4);
     }
-    .nav-btn:hover { transform: translateY(-1px) scale(1.03); }
     .nav-btn:active { transform: scale(0.95); }
     .btn-tanya { background: linear-gradient(90deg, #ec4899, #f43f5e); color: #fff; }
     .btn-vika { background: linear-gradient(90deg, #0ea5e9, #6366f1); color: #fff; }
@@ -165,12 +147,6 @@
       -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
     }
-
-    @media (max-height: 430px), (max-width: 520px) {
-      .nav-btn { padding: 8px 16px; font-size: 13px; }
-      .pill { padding: 5px 10px; font-size: 11px; }
-      .controls { bottom: 10px; gap: 8px; }
-    }
   </style>
 </head>
 <body>
@@ -180,9 +156,8 @@
       <canvas id="fx-canvas"></canvas>
 
       <div class="top-bar">
-        <div id="slide-badge" class="pill" style="cursor:default;">Слайд 1 / 4</div>
+        <div id="slide-badge" class="pill" style="cursor:default;">1 / 4</div>
         <div class="top-right">
-          <button id="rotate-btn" type="button" class="pill" title="Повернуть экран">🔄 Поворот</button>
           <button id="melody-btn" type="button" class="pill" title="Переключить мелодию">🎄 Ёлочка</button>
           <button id="music-btn" type="button" class="pill pill-music-off">🔇 Музыка</button>
         </div>
@@ -193,7 +168,6 @@
   </div>
 
   <script>
-    // Инициализация Telegram Mini App на весь экран
     if (window.Telegram && window.Telegram.WebApp) {
       try {
         const tg = window.Telegram.WebApp;
@@ -204,15 +178,14 @@
     }
 
     const SLIDES = {
-      1: { src: "assets/slide_1.jpg", badge: "Слайд 1 / 4 · С Новым годом!", burstRate: 0.032 },
-      2: { src: "assets/slide_2.jpg", badge: "Слайд 2 / 4 · Для Тани", burstRate: 0.036 },
-      3: { src: "assets/slide_3.jpg", badge: "Слайд 3 / 4 · Для Вики", burstRate: 0.036 },
-      4: { src: "assets/slide_4.jpg", badge: "Слайд 4 / 4 · От папы", burstRate: 0.055 }
+      1: { src: "assets/slide_1.jpg", badge: "1 / 4 · С Новым годом!", burstRate: 0.032 },
+      2: { src: "assets/slide_2.jpg", badge: "2 / 4 · Для Тани", burstRate: 0.036 },
+      3: { src: "assets/slide_3.jpg", badge: "3 / 4 · Для Вики", burstRate: 0.036 },
+      4: { src: "assets/slide_4.jpg", badge: "4 / 4 · От папы", burstRate: 0.055 }
     };
 
     let currentSlide = 1;
     let musicStartedOnce = false;
-    let userForcedPortrait = true;
 
     const slideImg = document.getElementById("slide-img");
     const slideBadge = document.getElementById("slide-badge");
@@ -220,30 +193,8 @@
     const stageEl = document.getElementById("stage");
     const musicBtn = document.getElementById("music-btn");
     const melodyBtn = document.getElementById("melody-btn");
-    const rotateBtn = document.getElementById("rotate-btn");
 
     Object.values(SLIDES).forEach((s) => { const i = new Image(); i.src = s.src; });
-
-    // Автоматический горизонтальный (альбомный) режим на телефоне в портретной ориентации
-    function applyOrientation() {
-      const isPortraitMobile = window.innerHeight > window.innerWidth && window.innerWidth < 900;
-      rotateBtn.style.display = isPortraitMobile ? "inline-flex" : "none";
-      if (isPortraitMobile && !userForcedPortrait) {
-        document.body.classList.add("force-landscape");
-      } else {
-        document.body.classList.remove("force-landscape");
-      }
-      setTimeout(resizeCanvas, 60);
-    }
-
-    rotateBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      userForcedPortrait = !userForcedPortrait;
-      applyOrientation();
-    });
-
-    window.addEventListener("resize", applyOrientation);
-    window.addEventListener("orientationchange", applyOrientation);
 
     function goToSlide(num, fromUserClick = true) {
       currentSlide = num;
@@ -255,10 +206,10 @@
       slideBadge.textContent = data.badge;
       renderControls();
 
-      launchFirework(canvas.width * 0.3, canvas.height * 0.32);
-      setTimeout(() => launchFirework(canvas.width * 0.72, canvas.height * 0.28), 220);
+      launchFirework(canvas.width * 0.28, canvas.height * 0.24);
+      setTimeout(() => launchFirework(canvas.width * 0.72, canvas.height * 0.2), 220);
       if (num === 4) {
-        setTimeout(() => launchFirework(canvas.width * 0.5, canvas.height * 0.22), 420);
+        setTimeout(() => launchFirework(canvas.width * 0.5, canvas.height * 0.16), 420);
       }
 
       if (fromUserClick && !musicStartedOnce && !audioEngine.isPlaying) {
@@ -294,7 +245,7 @@
           for (let i = 0; i < 4; i++) {
             setTimeout(() => launchFirework(
               canvas.width * (0.18 + Math.random() * 0.64),
-              canvas.height * (0.15 + Math.random() * 0.35)
+              canvas.height * (0.12 + Math.random() * 0.32)
             ), i * 180);
           }
         }));
@@ -394,7 +345,7 @@
 
     function updateMusicUI() {
       if (audioEngine.isPlaying) {
-        musicBtn.textContent = "🔊 Музыка вкл";
+        musicBtn.textContent = "🔊 Вкл";
         musicBtn.className = "pill pill-music-on";
       } else {
         musicBtn.textContent = "🔇 Музыка";
@@ -424,9 +375,10 @@
     const ctx = canvas.getContext("2d");
 
     function resizeCanvas() {
-      canvas.width = Math.max(320, stageEl.clientWidth);
-      canvas.height = Math.max(180, stageEl.clientHeight);
+      canvas.width = Math.max(240, stageEl.clientWidth);
+      canvas.height = Math.max(400, stageEl.clientHeight);
     }
+    window.addEventListener("resize", resizeCanvas);
 
     const COLORS = ["#ffd166", "#ff6b9d", "#72efdd", "#a5b4fc", "#fde047", "#f472b6", "#38bdf8", "#ffffff"];
     const particles = [];
@@ -434,31 +386,31 @@
     let snowflakes = [];
 
     function initSnow() {
-      snowflakes = Array.from({ length: 36 }, () => ({
+      snowflakes = Array.from({ length: 40 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: 1 + Math.random() * 2.1,
-        vy: 0.35 + Math.random() * 0.75,
+        r: 1 + Math.random() * 2.2,
+        vy: 0.45 + Math.random() * 0.85,
         vx: -0.25 + Math.random() * 0.5,
         alpha: 0.35 + Math.random() * 0.55
       }));
     }
 
     function launchFirework(targetX, targetY) {
-      const startX = targetX + (Math.random() - 0.5) * 80;
+      const startX = targetX + (Math.random() - 0.5) * 60;
       const startY = canvas.height + 5;
       const color = COLORS[Math.floor(Math.random() * COLORS.length)];
       rockets.push({
-        x: startX, y: startY, vx: (targetX - startX) / 24, vy: (targetY - startY) / 24, life: 24, color
+        x: startX, y: startY, vx: (targetX - startX) / 26, vy: (targetY - startY) / 26, life: 26, color
       });
     }
 
     function explode(x, y, baseColor) {
-      const count = 34 + Math.floor(Math.random() * 20);
+      const count = 34 + Math.floor(Math.random() * 18);
       const secondColor = COLORS[Math.floor(Math.random() * COLORS.length)];
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-        const speed = 1.2 + Math.random() * 3.4;
+        const speed = 1.1 + Math.random() * 3.2;
         particles.push({
           x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
           alpha: 1, decay: 0.015 + Math.random() * 0.016, size: 1.5 + Math.random() * 2.2,
@@ -467,17 +419,10 @@
       }
     }
 
-    // Корректный пересчёт координат клика и в обычном, и в повёрнутом на 90° горизонтальном режиме
     stageEl.addEventListener("click", (e) => {
       const rect = stageEl.getBoundingClientRect();
-      let x, y;
-      if (document.body.classList.contains("force-landscape")) {
-        x = ((e.clientY - rect.top) / rect.height) * canvas.width;
-        y = (1 - (e.clientX - rect.left) / rect.width) * canvas.height;
-      } else {
-        x = ((e.clientX - rect.left) / rect.width) * canvas.width;
-        y = ((e.clientY - rect.top) / rect.height) * canvas.height;
-      }
+      const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
       explode(x, y, COLORS[Math.floor(Math.random() * COLORS.length)]);
     });
 
@@ -497,7 +442,7 @@
       }
 
       if (Math.random() < SLIDES[currentSlide].burstRate && rockets.length < 4) {
-        launchFirework(canvas.width * (0.12 + Math.random() * 0.76), canvas.height * (0.12 + Math.random() * 0.42));
+        launchFirework(canvas.width * (0.14 + Math.random() * 0.72), canvas.height * (0.1 + Math.random() * 0.3));
       }
 
       for (let i = rockets.length - 1; i >= 0; i--) {
@@ -521,13 +466,12 @@
       requestAnimationFrame(animate);
     }
 
-    applyOrientation();
     resizeCanvas();
     initSnow();
     renderControls();
     animate();
-    setTimeout(() => launchFirework(canvas.width * 0.35, canvas.height * 0.25), 350);
-    setTimeout(() => launchFirework(canvas.width * 0.7, canvas.height * 0.28), 850);
+    setTimeout(() => launchFirework(canvas.width * 0.32, canvas.height * 0.2), 350);
+    setTimeout(() => launchFirework(canvas.width * 0.7, canvas.height * 0.22), 850);
   </script>
 </body>
 </html>
