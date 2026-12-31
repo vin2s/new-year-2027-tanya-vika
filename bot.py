@@ -18,7 +18,9 @@ WEBAPP_HTML = BASE_DIR / "webapp" / "index.html"
 load_dotenv(BASE_DIR / ".env")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip()
+WEBAPP_URL = os.getenv(
+    "WEBAPP_URL", "https://vin2s.github.io/new-year-2027-tanya-vika/"
+).strip()
 
 if not BOT_TOKEN:
     raise SystemExit(
